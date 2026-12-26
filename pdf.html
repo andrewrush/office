@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF-комбайн — andrewrush</title>
+<meta name="description" content="PDF-комбайн в браузере: объединить, разделить, повернуть и удалить страницы, картинки → PDF, PDF → картинки, сжать PDF, извлечь текст. Файлы не покидают устройство.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="andrewrush — офисные инструменты">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="PDF-комбайн — andrewrush">
+<meta property="og:description" content="Объединить, разделить, повернуть страницы, картинки → PDF, PDF → картинки, сжать PDF и извлечь текст. Всё локально в браузере.">
+<meta property="og:url" content="https://andrewrush.github.io/office/pdf.html">
+<meta property="og:image" content="https://andrewrush.github.io/assets/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5fae'/%3E%3Ctext x='16' y='22' font-family='Segoe UI,Arial' font-size='18' font-weight='700' text-anchor='middle' fill='%23fff'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/pdf.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../tools/" style="text-decoration:none">andrew<span>rush</span><small>PDF-комбайн</small></a>
+    <nav>
+      <a href="index.html">Офис</a>
+      <a href="../tools/">Каталог</a>
+      <a href="../">Портфолио</a>
+      <a href="https://github.com/andrewrush/office" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <h1>PDF-комбайн</h1>
+    <p>Объединяйте и разделяйте PDF, поворачивайте и удаляйте страницы, собирайте PDF из картинок, конвертируйте страницы в изображения, сжимайте файлы и извлекайте текст. Всё происходит локально в браузере — файлы никуда не отправляются.</p>
+  </div>
+
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="Инструменты для PDF">
+      <button class="tab" type="button" role="tab" id="tab-merge" aria-controls="panel-merge" aria-selected="true" data-tab="merge">Объединить</button>
+      <button class="tab" type="button" role="tab" id="tab-pages" aria-controls="panel-pages" aria-selected="false" tabindex="-1" data-tab="pages">Страницы</button>
+      <button class="tab" type="button" role="tab" id="tab-img2pdf" aria-controls="panel-img2pdf" aria-selected="false" tabindex="-1" data-tab="img2pdf">Картинки → PDF</button>
+      <button class="tab" type="button" role="tab" id="tab-pdf2img" aria-controls="panel-pdf2img" aria-selected="false" tabindex="-1" data-tab="pdf2img">PDF → картинки</button>
+      <button class="tab" type="button" role="tab" id="tab-compress" aria-controls="panel-compress" aria-selected="false" tabindex="-1" data-tab="compress">Сжать</button>
+      <button class="tab" type="button" role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" tabindex="-1" data-tab="text">Текст</button>
+    </div>
+
+    <!-- 1. Объединить -->
+    <section class="panel" id="panel-merge" role="tabpanel" aria-labelledby="tab-merge" data-panel="merge">
+      <label class="dropzone" id="dz-merge" for="file-merge">
+        <span class="dz-ico" aria-hidden="true">📄</span>
+        <span class="dz-title">Выберите PDF-файлы или перетащите их сюда</span>
+        <span class="dz-sub">Можно несколько файлов · порядок объединения — как в списке</span>
+        <input class="sr-only" id="file-merge" type="file" accept=".pdf,application/pdf" multiple>
+      </label>
+      <ul class="file-list" id="list-merge" aria-label="Файлы для объединения"></ul>
+      <div class="toolbar">
+        <button class="btn primary" type="button" id="btn-merge" disabled>Объединить PDF</button>
+        <button class="btn ghost" type="button" id="btn-merge-clear" disabled>Очистить</button>
+      </div>
+      <p class="status" id="status-merge" role="status" aria-live="polite"></p>
+      <div class="result" id="result-merge" hidden></div>
+    </section>
+
+    <!-- 2. Страницы -->
+    <section class="panel" id="panel-pages" role="tabpanel" aria-labelledby="tab-pages" data-panel="pages" hidden>
+      <label class="dropzone" id="dz-pages" for="file-pages">
+        <span class="dz-ico" aria-hidden="true">🗂️</span>
+        <span class="dz-title">Выберите PDF или перетащите его сюда</span>
+        <span class="dz-sub">Один файл · поворот, перестановка, удаление и извлечение страниц</span>
+        <input class="sr-only" id="file-pages" type="file" accept=".pdf,application/pdf">
+      </label>
+      <p class="status" id="status-pages" role="status" aria-live="polite"></p>
+      <div class="workspace" id="pages-workspace" hidden>
+        <div class="toolbar">
+          <label class="field grow">
+            <span>Диапазон исходных страниц</span>
+            <input id="pages-range" type="text" inputmode="numeric" placeholder="например, 1-3, 5" autocomplete="off" spellcheck="false">
+          </label>
+          <button class="btn" type="button" id="btn-range-keep">Оставить выбранные</button>
+          <button class="btn" type="button" id="btn-range-extract">Извлечь в PDF</button>
+        </div>
+        <div class="toolbar">
+          <button class="btn" type="button" id="btn-pages-rot-left" title="Повернуть все оставленные страницы на 90° против часовой">↺ Повернуть все</button>
+          <button class="btn" type="button" id="btn-pages-rot-right" title="Повернуть все оставленные страницы на 90° по часовой">↻ Повернуть все</button>
+          <button class="btn ghost" type="button" id="btn-pages-reset">Сбросить правки</button>
+          <span class="spacer"></span>
+          <button class="btn" type="button" id="btn-pages-split">Разделить на отдельные PDF (ZIP)</button>
+          <button class="btn primary" type="button" id="btn-pages-save">Скачать изменённый PDF</button>
+        </div>
+        <p class="hint">Номера <b>#1, #2…</b> — новый порядок, «исх.» — номер страницы в исходном файле. Кнопки на карточке: сдвинуть влево/вправо, повернуть, удалить или вернуть. Диапазон задаётся по исходным номерам, например <b>1-3, 5</b>.</p>
+        <div class="result" id="result-pages" hidden></div>
+        <div class="grid-pages" id="pages-grid" aria-label="Страницы PDF"></div>
+      </div>
+    </section>
+
+    <!-- 3. Картинки → PDF -->
+    <section class="panel" id="panel-img2pdf" role="tabpanel" aria-labelledby="tab-img2pdf" data-panel="img2pdf" hidden>
+      <label class="dropzone" id="dz-img2pdf" for="file-img2pdf">
+        <span class="dz-ico" aria-hidden="true">🖼️</span>
+        <span class="dz-title">Выберите изображения или перетащите их сюда</span>
+        <span class="dz-sub">PNG, JPEG, WebP, GIF, BMP · одно изображение — одна страница</span>
+        <input class="sr-only" id="file-img2pdf" type="file" accept="image/*" multiple>
+      </label>
+      <ul class="file-list" id="list-img2pdf" aria-label="Изображения для PDF"></ul>
+      <div class="toolbar">
+        <label class="field">
+          <span>Размер страницы</span>
+          <select id="img2pdf-size">
+            <option value="a4">A4 книжная</option>
+            <option value="a4l">A4 альбомная</option>
+            <option value="fit">По размеру изображения (96 dpi)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Поля</span>
+          <select id="img2pdf-margin">
+            <option value="0">Без полей</option>
+            <option value="10" selected>10 мм</option>
+            <option value="20">20 мм</option>
+          </select>
+        </label>
+        <button class="btn primary" type="button" id="btn-img2pdf" disabled>Собрать PDF</button>
+        <button class="btn ghost" type="button" id="btn-img2pdf-clear" disabled>Очистить</button>
+      </div>
+      <p class="hint">Изображения вписываются в страницу целиком и не растягиваются: маленькие картинки не увеличиваются, большие уменьшаются с сохранением пропорций. Поворот по EXIF учитывается, прозрачность PNG сохраняется, у GIF берётся первый кадр. Для JPEG используется качество 92%.</p>
+      <p class="status" id="status-img2pdf" role="status" aria-live="polite"></p>
+      <div class="result" id="result-img2pdf" hidden></div>
+    </section>
+
+    <!-- 4. PDF → картинки -->
+    <section class="panel" id="panel-pdf2img" role="tabpanel" aria-labelledby="tab-pdf2img" data-panel="pdf2img" hidden>
+      <label class="dropzone" id="dz-pdf2img" for="file-pdf2img">
+        <span class="dz-ico" aria-hidden="true">🏞️</span>
+        <span class="dz-title">Выберите PDF или перетащите его сюда</span>
+        <span class="dz-sub">Один файл · каждая страница станет отдельной картинкой PNG или JPEG</span>
+        <input class="sr-only" id="file-pdf2img" type="file" accept=".pdf,application/pdf">
+      </label>
+      <p class="status" id="status-pdf2img" role="status" aria-live="polite"></p>
+      <div class="workspace" id="pdf2img-workspace" hidden>
+        <p class="fileinfo" id="pdf2img-info"></p>
+        <div class="toolbar">
+          <label class="field">
+            <span>Формат</span>
+            <select id="pdf2img-format">
+              <option value="png">PNG (без потерь)</option>
+              <option value="jpeg">JPEG (меньше размер)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Разрешение</span>
+            <select id="pdf2img-dpi">
+              <option value="72">72 dpi — экран</option>
+              <option value="100">100 dpi</option>
+              <option value="150" selected>150 dpi — печать</option>
+              <option value="200">200 dpi</option>
+              <option value="300">300 dpi — высокое</option>
+            </select>
+          </label>
+          <button class="btn primary" type="button" id="btn-pdf2img">Конвертировать в картинки</button>
+          <button class="btn" type="button" id="btn-pdf2img-zip" hidden>Скачать всё (ZIP)</button>
+          <button class="btn ghost" type="button" id="btn-pdf2img-clear">Сбросить</button>
+        </div>
+        <p class="hint">Страницы рендерятся в браузере. Для больших документов выбирайте 150 dpi: 300 dpi на десятках страниц может занять много памяти. Каждая картинка скачивается отдельно или все вместе ZIP-архивом.</p>
+        <div class="result" id="result-pdf2img" hidden></div>
+        <div class="grid-thumbs" id="pdf2img-results" aria-label="Готовые изображения"></div>
+      </div>
+    </section>
+
+    <!-- 5. Сжать -->
+    <section class="panel" id="panel-compress" role="tabpanel" aria-labelledby="tab-compress" data-panel="compress" hidden>
+      <label class="dropzone" id="dz-compress" for="file-compress">
+        <span class="dz-ico" aria-hidden="true">🗜️</span>
+        <span class="dz-title">Выберите PDF или перетащите его сюда</span>
+        <span class="dz-sub">Один файл · сжатие за счёт растрирования страниц в JPEG</span>
+        <input class="sr-only" id="file-compress" type="file" accept=".pdf,application/pdf">
+      </label>
+      <p class="status" id="status-compress" role="status" aria-live="polite"></p>
+      <div class="workspace" id="compress-workspace" hidden>
+        <p class="fileinfo" id="compress-info"></p>
+        <div class="toolbar">
+          <label class="field">
+            <span>Разрешение</span>
+            <select id="compress-dpi">
+              <option value="72">72 dpi — максимальное сжатие</option>
+              <option value="100">100 dpi</option>
+              <option value="150" selected>150 dpi — баланс</option>
+              <option value="200">200 dpi — качество</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Качество JPEG: <output id="compress-quality-out" for="compress-quality">70%</output></span>
+            <input id="compress-quality" type="range" min="0.4" max="0.95" step="0.05" value="0.7">
+          </label>
+          <button class="btn primary" type="button" id="btn-compress">Сжать PDF</button>
+          <button class="btn ghost" type="button" id="btn-compress-clear">Сбросить</button>
+        </div>
+        <p class="warn-note">Сжатие растрирует страницы: текст и векторная графика превращаются в JPEG-картинки. Текстовый слой, ссылки, формы и закладки не сохраняются. Для сканов и документов с картинками это работает хорошо; для текстовых PDF результат может оказаться больше оригинала — тогда лучше оставить исходный файл.</p>
+        <div class="result" id="result-compress" hidden></div>
+      </div>
+    </section>
+
+    <!-- 6. Текст -->
+    <section class="panel" id="panel-text" role="tabpanel" aria-labelledby="tab-text" data-panel="text" hidden>
+      <label class="dropzone" id="dz-text" for="file-text">
+        <span class="dz-ico" aria-hidden="true">🔤</span>
+        <span class="dz-title">Выберите PDF или перетащите его сюда</span>
+        <span class="dz-sub">Один файл · извлечение текстового слоя без OCR</span>
+        <input class="sr-only" id="file-text" type="file" accept=".pdf,application/pdf">
+      </label>
+      <p class="status" id="status-text" role="status" aria-live="polite"></p>
+      <div class="workspace" id="text-workspace" hidden>
+        <p class="fileinfo" id="text-info"></p>
+        <div class="toolbar">
+          <button class="btn primary" type="button" id="btn-text-extract">Извлечь текст</button>
+          <button class="btn" type="button" id="btn-text-copy">Копировать</button>
+          <button class="btn" type="button" id="btn-text-download">Скачать .txt</button>
+          <button class="btn ghost" type="button" id="btn-text-clear">Сбросить</button>
+        </div>
+        <label class="sr-only" for="text-out">Извлечённый текст</label>
+        <textarea id="text-out" class="textarea" spellcheck="false" placeholder="Здесь появится извлечённый текст…"></textarea>
+        <p class="hint">Извлекается текстовый слой PDF. Если файл — скан без текстового слоя, поле останется пустым: для сканов нужен OCR.</p>
+      </div>
+    </section>
+
+    <p class="footnote"><b>Как это работает.</b> Все операции выполняются локально в вашем браузере: файлы не загружаются на сервер и не покидают устройство. Используются открытые библиотеки pdf-lib (MIT), PDF.js (Apache-2.0) и JSZip (MIT / GPLv3), их копии лежат рядом в <code>vendor/</code>. Очень большие файлы (сотни страниц или сотни мегабайт) могут обрабатываться медленно или упереться в память устройства.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>andrewrush · PDF-комбайн · файлы обрабатываются локально в браузере</span>
+    <span><a href="index.html">Офис</a> · <a href="../tools/">Каталог</a> · <a href="../">Портфолио</a> · <a href="https://github.com/andrewrush/office" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="assets/pdf-core.js"></script>
+<script src="assets/pdf-pages.js"></script>
+<script src="assets/pdf-convert.js"></script>
+<script src="assets/pdf-misc.js"></script>
+</body>
+</html>
