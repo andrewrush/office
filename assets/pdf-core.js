@@ -117,7 +117,7 @@ function loadPdfJs() {
 
 /* ---------- Вкладки ---------- */
 
-const TAB_NAMES = ["merge", "pages", "img2pdf", "pdf2img", "compress", "text"];
+const TAB_NAMES = ["merge", "pages", "img2pdf", "pdf2img", "compress", "text", "pdf2md", "md2pdf"];
 
 function activateTab(name, remember) {
   if (TAB_NAMES.indexOf(name) === -1) name = "merge";

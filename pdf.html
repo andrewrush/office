@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDF-комбайн — andrewrush</title>
-<meta name="description" content="PDF-комбайн в браузере: объединить, разделить, повернуть и удалить страницы, картинки → PDF, PDF → картинки, сжать PDF, извлечь текст. Файлы не покидают устройство.">
+<meta name="description" content="PDF-комбайн в браузере: объединить, разделить, повернуть и удалить страницы, картинки → PDF, PDF → картинки, сжать PDF, извлечь текст, PDF → Markdown и Markdown → PDF. Файлы не покидают устройство.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="andrewrush — офисные инструменты">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="PDF-комбайн — andrewrush">
-<meta property="og:description" content="Объединить, разделить, повернуть страницы, картинки → PDF, PDF → картинки, сжать PDF и извлечь текст. Всё локально в браузере.">
+<meta property="og:description" content="Объединить, разделить, повернуть страницы, картинки → PDF, PDF → картинки, сжать PDF, извлечь текст, конвертировать PDF ↔ Markdown. Всё локально в браузере.">
 <meta property="og:url" content="https://andrewrush.github.io/office/pdf.html">
 <meta property="og:image" content="https://andrewrush.github.io/assets/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5fae'/%3E%3Ctext x='16' y='22' font-family='Segoe UI,Arial' font-size='18' font-weight='700' text-anchor='middle' fill='%23fff'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/pdf.css">
+<link rel="stylesheet" href="assets/pdf-md.css">
 </head>
 <body>
 
@@ -33,7 +34,7 @@
 <main>
   <div class="hero wrap">
     <h1>PDF-комбайн</h1>
-    <p>Объединяйте и разделяйте PDF, поворачивайте и удаляйте страницы, собирайте PDF из картинок, конвертируйте страницы в изображения, сжимайте файлы и извлекайте текст. Всё происходит локально в браузере — файлы никуда не отправляются.</p>
+    <p>Объединяйте и разделяйте PDF, поворачивайте и удаляйте страницы, собирайте PDF из картинок, конвертируйте страницы в изображения, сжимайте файлы, извлекайте текст и переводите документы между PDF и Markdown вместе с форматированием и картинками. Всё происходит локально в браузере — файлы никуда не отправляются.</p>
   </div>
 
   <div class="wrap">
@@ -44,6 +45,8 @@
       <button class="tab" type="button" role="tab" id="tab-pdf2img" aria-controls="panel-pdf2img" aria-selected="false" tabindex="-1" data-tab="pdf2img">PDF → картинки</button>
       <button class="tab" type="button" role="tab" id="tab-compress" aria-controls="panel-compress" aria-selected="false" tabindex="-1" data-tab="compress">Сжать</button>
       <button class="tab" type="button" role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" tabindex="-1" data-tab="text">Текст</button>
+      <button class="tab" type="button" role="tab" id="tab-pdf2md" aria-controls="panel-pdf2md" aria-selected="false" tabindex="-1" data-tab="pdf2md">PDF → Markdown</button>
+      <button class="tab" type="button" role="tab" id="tab-md2pdf" aria-controls="panel-md2pdf" aria-selected="false" tabindex="-1" data-tab="md2pdf">Markdown → PDF</button>
     </div>
 
     <!-- 1. Объединить -->
@@ -224,7 +227,56 @@
       </div>
     </section>
 
-    <p class="footnote"><b>Как это работает.</b> Все операции выполняются локально в вашем браузере: файлы не загружаются на сервер и не покидают устройство. Используются открытые библиотеки pdf-lib (MIT), PDF.js (Apache-2.0) и JSZip (MIT / GPLv3), их копии лежат рядом в <code>vendor/</code>. Очень большие файлы (сотни страниц или сотни мегабайт) могут обрабатываться медленно или упереться в память устройства.</p>
+    <!-- 7. PDF → Markdown -->
+    <section class="panel" id="panel-pdf2md" role="tabpanel" aria-labelledby="tab-pdf2md" data-panel="pdf2md" hidden>
+      <label class="dropzone" id="dz-pdf2md" for="file-pdf2md">
+        <span class="dz-ico" aria-hidden="true">📝</span>
+        <span class="dz-title">Выберите PDF или перетащите его сюда</span>
+        <span class="dz-sub">Один файл · текст, форматирование и картинки → Markdown</span>
+        <input class="sr-only" id="file-pdf2md" type="file" accept=".pdf,application/pdf">
+      </label>
+      <p class="status" id="status-pdf2md" role="status" aria-live="polite"></p>
+      <div class="workspace" id="pdf2md-workspace" hidden>
+        <p class="fileinfo" id="pdf2md-info"></p>
+        <div class="toolbar">
+          <button class="btn primary" type="button" id="btn-pdf2md">Конвертировать в Markdown</button>
+          <button class="btn" type="button" id="btn-pdf2md-copy" disabled>Копировать</button>
+          <button class="btn ghost" type="button" id="btn-pdf2md-clear">Сбросить</button>
+        </div>
+        <div class="md-options">
+          <label class="check"><input type="checkbox" id="pdf2md-embed"> Встроить картинки в .md (base64, один файл)</label>
+          <label class="check"><input type="checkbox" id="pdf2md-pagebreaks"> Разделять страницы горизонтальной чертой (---)</label>
+        </div>
+        <p class="hint">Форматирование восстанавливается по шрифтам и положению текста: заголовки, <b>жирный</b>/<i>курсив</i>, списки, таблицы, блоки кода, ссылки и изображения. Это эвристика — сложная вёрстка может потребовать правок. Без встраивания картинки сохраняются в папку <code>images/</code> рядом с <code>.md</code> (скачайте ZIP). Сканы без текстового слоя сохраняются как картинки.</p>
+        <div class="result" id="result-pdf2md" hidden></div>
+        <label class="sr-only" for="pdf2md-out">Markdown</label>
+        <textarea id="pdf2md-out" class="textarea md-area" spellcheck="false" placeholder="Здесь появится Markdown…"></textarea>
+      </div>
+    </section>
+
+    <!-- 8. Markdown → PDF -->
+    <section class="panel" id="panel-md2pdf" role="tabpanel" aria-labelledby="tab-md2pdf" data-panel="md2pdf" hidden>
+      <label class="dropzone" id="dz-md2pdf" for="file-md2pdf">
+        <span class="dz-ico" aria-hidden="true">📄</span>
+        <span class="dz-title">Выберите .md, ZIP или картинки — или вставьте Markdown ниже</span>
+        <span class="dz-sub">Поддерживаются .md/.markdown/.txt, ZIP из «PDF → Markdown» и картинки рядом с .md</span>
+        <input class="sr-only" id="file-md2pdf" type="file" accept=".md,.markdown,.txt,.zip,image/*,.svg" multiple>
+      </label>
+      <p class="status" id="status-md2pdf" role="status" aria-live="polite"></p>
+      <div class="workspace" id="md2pdf-workspace">
+        <p class="fileinfo" id="md2pdf-info"></p>
+        <div class="toolbar">
+          <button class="btn primary" type="button" id="btn-md2pdf" disabled>Собрать PDF</button>
+          <button class="btn ghost" type="button" id="btn-md2pdf-clear">Сбросить</button>
+        </div>
+        <p class="hint">Поддерживаются заголовки, <b>жирный</b>/<i>курсив</i>, списки, цитаты, блоки кода, таблицы, ссылки, горизонтальные линии и картинки (data URI, файлы рядом с .md или ZIP). Шрифты DejaVu Sans с кириллицей встраиваются в PDF, страницы — A4, нумерация — внизу. Текст можно отредактировать перед сборкой.</p>
+        <div class="result" id="result-md2pdf" hidden></div>
+        <label class="md-label" for="md2pdf-input">Markdown (можно редактировать)</label>
+        <textarea id="md2pdf-input" class="textarea md-area" spellcheck="false" placeholder="# Заголовок&#10;&#10;Текст документа…"></textarea>
+      </div>
+    </section>
+
+    <p class="footnote"><b>Как это работает.</b> Все операции выполняются локально в вашем браузере: файлы не загружаются на сервер и не покидают устройство. Используются открытые библиотеки pdf-lib (MIT), PDF.js (Apache-2.0), JSZip (MIT / GPLv3), fontkit (MIT) и шрифты DejaVu Sans (свободная лицензия DejaVu), их копии лежат рядом в <code>vendor/</code>. Очень большие файлы (сотни страниц или сотни мегабайт) могут обрабатываться медленно или упереться в память устройства.</p>
   </div>
 </main>
 
@@ -237,9 +289,20 @@
 
 <script src="vendor/pdf-lib.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
+<script src="vendor/fontkit.umd.min.js"></script>
 <script src="assets/pdf-core.js"></script>
 <script src="assets/pdf-pages.js"></script>
 <script src="assets/pdf-convert.js"></script>
 <script src="assets/pdf-misc.js"></script>
+<script src="assets/pdf-md-util.js"></script>
+<script src="assets/pdf-md-extract.js"></script>
+<script src="assets/pdf-md-build.js"></script>
+<script src="assets/pdf-md-convert.js"></script>
+<script src="assets/pdf-md-export.js"></script>
+<script src="assets/md-parse.js"></script>
+<script src="assets/md-pdf-util.js"></script>
+<script src="assets/md-pdf-blocks.js"></script>
+<script src="assets/md-pdf.js"></script>
+<script src="assets/pdf-md-import.js"></script>
 </body>
 </html>
