@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OCR: текст с изображений и PDF — andrewrush</title>
+<meta name="description" content="Распознавание текста (OCR) с картинок, скриншотов и PDF в браузере: русский и английский языки, вставка из буфера, редактирование результата, копирование и скачивание .txt. Файлы не покидают устройство.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="andrewrush — офисные инструменты">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="OCR: текст с изображений и PDF — andrewrush">
+<meta property="og:description" content="Распознавание текста с картинок, скриншотов и PDF прямо в браузере: русский и английский, офлайн, без загрузки на сервер.">
+<meta property="og:url" content="https://andrewrush.github.io/office/ocr.html">
+<meta property="og:image" content="https://andrewrush.github.io/assets/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5fae'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,Arial' font-size='17' font-weight='700' text-anchor='middle' fill='%23fff'%3E%F0%9F%94%8D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/ocr.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../tools/" style="text-decoration:none">andrew<span>rush</span><small>OCR</small></a>
+    <nav>
+      <a href="index.html">Офис</a>
+      <a href="pdf.html">PDF-комбайн</a>
+      <a href="tables.html">Таблицы</a>
+      <a href="text-diff.html">Сравнение текстов</a>
+      <a href="notes.html">Заметки</a>
+      <a href="../tools/">Каталог</a>
+      <a href="../">Портфолио</a>
+      <a href="https://github.com/andrewrush/office" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <h1>OCR: текст с изображений и PDF</h1>
+    <p>Распознайте текст с <b>картинок</b>, <b>скриншотов</b> и <b>PDF</b> прямо в браузере: русский и английский языки, вставка изображения из буфера обмена (<b>Ctrl+V</b>), редактирование результата, копирование и скачивание <b>.txt</b>. Всё работает локально: файлы никуда не отправляются, OCR-движок и языковые данные загружаются с этого же сайта.</p>
+  </div>
+
+  <div class="wrap">
+    <section class="card tool" aria-label="Распознавание текста">
+      <div class="drop-zone" id="drop-zone" role="group" aria-label="Добавить файлы">
+        <div class="drop-icon" aria-hidden="true">🔍</div>
+        <p class="drop-title">Перетащите изображения или PDF сюда, вставьте картинку из буфера (<b>Ctrl+V</b>) или</p>
+        <button class="btn primary" type="button" id="btn-choose">Выбрать файлы…</button>
+        <input class="sr-only" id="file-input" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.bmp,.gif,.avif,.pdf,image/*,application/pdf">
+        <p class="drop-hint">PNG, JPEG, WebP, BMP, GIF, AVIF, PDF · до 60 МБ на файл · до 30 страниц PDF</p>
+      </div>
+
+      <ul class="file-list" id="file-list" aria-label="Выбранные файлы" hidden></ul>
+
+      <div class="controls">
+        <label class="field" for="lang-select"><span>Язык текста</span>
+          <select id="lang-select">
+            <option value="rus+eng" selected>Русский + английский</option>
+            <option value="rus">Русский</option>
+            <option value="eng">English</option>
+          </select>
+        </label>
+        <button class="btn primary" type="button" id="btn-recognize" disabled>Распознать</button>
+        <button class="btn danger" type="button" id="btn-cancel" hidden>Отменить</button>
+        <span class="spacer"></span>
+        <button class="btn ghost" type="button" id="btn-clear" disabled>Очистить</button>
+      </div>
+
+      <div class="progress" id="progress" hidden>
+        <div class="progress-track" id="progress-track" role="progressbar" aria-label="Ход распознавания" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-bar" id="progress-bar"></div></div>
+        <div class="progress-text" id="progress-text" aria-live="polite"></div>
+      </div>
+
+      <p class="status" id="status-ocr" role="status" aria-live="polite"></p>
+
+      <div class="result">
+        <div class="result-head">
+          <label class="result-label" for="result-text">Распознанный текст <span class="result-stats" id="result-stats"></span></label>
+          <span class="spacer"></span>
+          <button class="btn small" type="button" id="btn-copy" disabled>Копировать</button>
+          <button class="btn small" type="button" id="btn-download" disabled>Скачать .txt</button>
+        </div>
+        <textarea class="result-text" id="result-text" rows="12" spellcheck="false" placeholder="Здесь появится распознанный текст — его можно отредактировать перед копированием или скачиванием…" aria-label="Распознанный текст"></textarea>
+      </div>
+
+      <p class="hint">Распознавание выполняется локально через <b>Tesseract.js</b> (WebAssembly): движок и языковые данные лежат в <code>vendor/tesseract/</code>, после первого запуска браузер кэширует их. Надёжнее всего OCR работает на чётких ровных снимках и сканах: мелкий шрифт, наклон, тени и рукописный текст распознаются хуже. Несколько страниц PDF и несколько файлов объединяются в один результат с разделителями <code>--- имя файла ---</code>; текст можно править прямо в поле.</p>
+      <a id="dl-ocr" download="" href="#" hidden></a>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>andrewrush · офисные инструменты · распознавание текста выполняется локально в браузере</span>
+    <span><a href="../tools/">Каталог</a> · <a href="../">Портфолио</a> · <a href="https://github.com/andrewrush/office" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script src="vendor/tesseract/tesseract.min.js"></script>
+<script src="assets/ocr.js"></script>
+</body>
+</html>
