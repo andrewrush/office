@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Таблицы и CSV/XLSX — andrewrush</title>
+<meta name="description" content="Редактор таблиц в браузере: открытие и сохранение CSV и XLSX, несколько листов, формулы (SUM, IF, ROUND и др.), сортировка, добавление и удаление строк и столбцов. Файлы не покидают устройство.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="andrewrush — офисные инструменты">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Таблицы и CSV/XLSX — andrewrush">
+<meta property="og:description" content="Редактор таблиц с формулами, сортировкой, импортом и экспортом CSV/XLSX. Работает локально в браузере, без регистрации.">
+<meta property="og:url" content="https://andrewrush.github.io/office/tables.html">
+<meta property="og:image" content="https://andrewrush.github.io/assets/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5fae'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,Arial' font-size='17' font-weight='700' text-anchor='middle' fill='%23fff'%3E%F0%9F%93%8A%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/tables.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../tools/" style="text-decoration:none">andrew<span>rush</span><small>Таблицы</small></a>
+    <nav>
+      <a href="index.html">Офис</a>
+      <a href="text-diff.html">Сравнение текстов</a>
+      <a href="notes.html">Заметки</a>
+      <a href="../tools/">Каталог</a>
+      <a href="../">Портфолио</a>
+      <a href="https://github.com/andrewrush/office" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <h1>Таблицы и CSV/XLSX</h1>
+    <p>Редактор таблиц прямо в браузере: откройте <b>CSV</b> или <b>XLSX</b>, редактируйте ячейки, считайте формулы (<b>=SUM(A1:A5)</b>, <b>=IF(…)</b>, <b>=ROUND(…)</b>), сортируйте, добавляйте строки, столбцы и листы, а затем сохраните результат в CSV или XLSX. Файлы никуда не отправляются.</p>
+  </div>
+
+  <div class="wrap">
+    <section class="card tool" aria-label="Редактор таблиц">
+      <div class="toolbar">
+        <button class="btn primary" type="button" id="btn-open">Открыть…</button>
+        <input class="sr-only" id="file-open" type="file" accept=".csv,.tsv,.txt,.xlsx,.xlsm,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        <button class="btn" type="button" id="btn-download-csv">Скачать CSV</button>
+        <button class="btn" type="button" id="btn-download-xlsx">Скачать XLSX</button>
+        <span class="spacer"></span>
+        <span class="file-name" id="file-name" title="Текущий файл">Новый файл</span>
+        <button class="btn ghost small" type="button" id="btn-sample">Пример</button>
+        <button class="btn ghost small" type="button" id="btn-clear">Очистить</button>
+      </div>
+
+      <div class="fx-bar">
+        <span class="cell-ref" id="cell-ref" aria-label="Выбранная ячейка">A1</span>
+        <span class="fx-label" aria-hidden="true">fx</span>
+        <label class="sr-only" for="fx-input">Значение или формула выбранной ячейки</label>
+        <input class="fx-input" id="fx-input" type="text" autocomplete="off" spellcheck="false" placeholder="Значение или формула, например =SUM(A1:A5)">
+      </div>
+
+      <div class="sheet-bar">
+        <div class="sheet-tabs" id="sheet-tabs" role="tablist" aria-label="Листы"></div>
+        <button class="btn small" type="button" id="btn-add-sheet">＋ Лист</button>
+      </div>
+
+      <div class="grid-wrap" id="grid-wrap" aria-label="Таблица">
+        <table class="grid" id="grid"></table>
+      </div>
+
+      <div class="toolbar edits">
+        <button class="btn small" type="button" id="btn-add-row">＋ Строка</button>
+        <button class="btn small" type="button" id="btn-add-col">＋ Столбец</button>
+        <button class="btn small danger" type="button" id="btn-del-row">Удалить строку</button>
+        <button class="btn small danger" type="button" id="btn-del-col">Удалить столбец</button>
+        <span class="sep" aria-hidden="true"></span>
+        <span class="sort-group">
+          <span class="lbl">Сортировка:</span>
+          <button class="btn small" type="button" id="btn-sort-asc" title="Сортировать выбранный столбец по возрастанию">▲</button>
+          <button class="btn small" type="button" id="btn-sort-desc" title="Сортировать выбранный столбец по убыванию">▼</button>
+          <label class="check"><input type="checkbox" id="opt-header" checked><span>первая строка — заголовок</span></label>
+        </span>
+        <span class="sep" aria-hidden="true"></span>
+        <label class="field"><span>Разделитель CSV</span>
+          <select id="csv-delim">
+            <option value=";" selected>; точка с запятой</option>
+            <option value=",">, запятая</option>
+            <option value="&#9;">табуляция</option>
+          </select>
+        </label>
+        <span class="spacer"></span>
+        <button class="btn small" type="button" id="btn-more-rows" hidden>Показать ещё строки</button>
+      </div>
+
+      <p class="status" id="status-tables" role="status" aria-live="polite"></p>
+
+      <p class="hint">Щёлкните по ячейке и вводите значение; <b>Enter</b> — вниз, <b>Tab</b> — вправо, <b>Esc</b> — отмена правки ячейки. Формулы начинаются с <b>=</b>: <b>SUM</b>, <b>AVERAGE</b>, <b>MIN</b>, <b>MAX</b>, <b>COUNT</b>, <b>COUNTA</b>, <b>IF</b>, <b>ROUND</b>, <b>ABS</b>, <b>SQRT</b>, <b>PRODUCT</b>, <b>LEN</b>, <b>CONCAT</b>; арифметика <b>+ − * / ^ %</b>, сравнения <b>= &lt;&gt; &lt; &gt;</b> и склейка <b>&amp;</b>; ссылки вида <b>A1</b>, <b>$B$2</b> и диапазоны <b>A1:C5</b>. Вставка из буфера (Ctrl+V) с табуляцией или строками заполняет несколько ячеек. Файлы обрабатываются локально: до 5000 строк и 200 столбцов, на экране показывается до ~100 столбцов и 200 строк за раз (кнопка «Показать ещё строки»).</p>
+      <a id="dl-tables" download="" href="#" hidden></a>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>andrewrush · офисные инструменты · таблицы обрабатываются локально в браузере</span>
+    <span><a href="../tools/">Каталог</a> · <a href="../">Портфолио</a> · <a href="https://github.com/andrewrush/office" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script src="vendor/jszip.min.js"></script>
+<script src="assets/tables-core.js"></script>
+<script src="assets/tables-xlsx.js"></script>
+<script src="assets/tables-ui.js"></script>
+</body>
+</html>
