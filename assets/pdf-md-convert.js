@@ -41,23 +41,50 @@
     const markdown = B.buildMarkdown(pages, bodySize, normalGap, opts);
     let textChars = 0;
     for (const pg of pages) for (const l of pg.lines) textChars += String(l.plain || "").replace(/\s+/g, "").length;
-    const images = store.images.map((im) => ({ name: im.name, blob: im.blob, w: im.w, h: im.h }));
-    let finalMarkdown = markdown;
-    if (opts.embed && images.length) {
-      const dataUrls = {};
-      for (const im of images) dataUrls[im.name] = await U.blobToDataUrl(im.blob);
-      finalMarkdown = markdown.replace(/\]\((images\/[^)]+)\)/g, (m, p) => (dataUrls[p] ? "](" + dataUrls[p] + ")" : m));
-    }
+    const images = store.images.map((im) => ({ name: im.name, blob: im.blob, w: im.w, h: im.h, ext: im.ext }));
     return {
       markdown: markdown,
-      finalMarkdown: finalMarkdown,
       images: images,
       stats: {
         pages: doc.numPages, images: images.length,
-        chars: finalMarkdown.length, textChars: textChars, bodySize: bodySize
+        chars: markdown.length, textChars: textChars, bodySize: bodySize
       }
     };
   }
 
+  /*
+   * Собирает части Markdown с встроенными (base64) картинками для Blob.
+   * Не склеивает всё в одну гигантскую строку: возвращает массив частей,
+   * из которого Blob собирается браузером напрямую.
+   */
+  async function buildEmbeddedParts(markdown, images, onProgress, isCancelled) {
+    const byName = new Map();
+    for (const im of images) byName.set(im.name, im);
+    const cache = new Map();
+    const parts = [];
+    const re = /\]\((images\/[^)]+)\)/g;
+    const total = images.length;
+    let last = 0, m;
+    while ((m = re.exec(markdown))) {
+      const im = byName.get(m[1]);
+      if (!im) continue;
+      parts.push(markdown.slice(last, m.index) + "](");
+      let url = cache.get(im.name);
+      if (!url) {
+        if (onProgress) onProgress(cache.size + 1, total);
+        url = await U.blobToDataUrl(im.blob);
+        if (isCancelled && isCancelled()) return null;
+        cache.set(im.name, url);
+      }
+      parts.push(url, ")");
+      last = re.lastIndex;
+    }
+    parts.push(markdown.slice(last));
+    let chars = 0;
+    for (const p of parts) chars += p.length;
+    return { parts: parts, chars: chars };
+  }
+
   NS.convert = convert;
+  NS.buildEmbeddedParts = buildEmbeddedParts;
 })();
