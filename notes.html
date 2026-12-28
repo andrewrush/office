@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Заметки — andrewrush</title>
+<meta name="description" content="Локальные заметки в Markdown: папки, поиск, предпросмотр, экспорт в .md и резервная копия JSON. Хранятся только в вашем браузере (IndexedDB).">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="andrewrush — офисные инструменты">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Заметки — andrewrush">
+<meta property="og:description" content="Заметки в Markdown с папками, поиском и предпросмотром. Хранятся локально в браузере, работают без сети.">
+<meta property="og:url" content="https://andrewrush.github.io/office/notes.html">
+<meta property="og:image" content="https://andrewrush.github.io/assets/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5fae'/%3E%3Ctext x='16' y='22' font-family='Segoe UI,Arial' font-size='18' font-weight='700' text-anchor='middle' fill='%23fff'%3E%F0%9F%97%92%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/notes.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../tools/" style="text-decoration:none">andrew<span>rush</span><small>Заметки</small></a>
+    <nav>
+      <a href="index.html">Офис</a>
+      <a href="text-diff.html">Сравнение текстов</a>
+      <a href="../tools/">Каталог</a>
+      <a href="../">Портфолио</a>
+      <a href="https://github.com/andrewrush/office" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <h1>Заметки</h1>
+    <p>Локальные заметки в Markdown: папки, поиск, предпросмотр, скачивание в <b>.md</b> и резервная копия в JSON. Всё хранится только в этом браузере (IndexedDB) и никуда не отправляется.</p>
+  </div>
+
+  <div class="wrap">
+    <section class="card tool" aria-label="Заметки">
+      <div class="notes-bar">
+        <label class="search-box">
+          <span class="sr-only">Поиск по заметкам</span>
+          <input id="notes-search" type="search" placeholder="Поиск по заметкам…" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="folder-filter">
+          <span class="sr-only">Фильтр по папке</span>
+          <select id="notes-folder-filter" aria-label="Фильтр по папке">
+            <option value="all">Все папки</option>
+          </select>
+        </label>
+        <span class="spacer"></span>
+        <button class="btn primary" type="button" id="btn-new-note">＋ Новая заметка</button>
+        <button class="btn small" type="button" id="btn-export-json">Экспорт JSON</button>
+        <button class="btn small" type="button" id="btn-import-json">Импорт…</button>
+        <input class="sr-only" id="file-import" type="file" accept=".json,.md,.markdown,.txt,application/json,text/markdown,text/plain">
+      </div>
+      <p class="status" id="status-notes" role="status" aria-live="polite"></p>
+
+      <div class="notes-layout">
+        <aside class="notes-side" aria-label="Список заметок">
+          <div class="side-head">
+            <h2>Список</h2>
+            <span class="count" id="notes-count">0 заметок</span>
+          </div>
+          <div class="notes-list" id="notes-list"></div>
+          <p class="side-empty" id="notes-list-empty" hidden>Ничего не найдено.</p>
+        </aside>
+
+        <section class="editor-pane" id="note-editor" aria-label="Редактор заметки" hidden>
+          <div class="note-head">
+            <label class="sr-only" for="note-title">Заголовок</label>
+            <input class="title-input" id="note-title" type="text" placeholder="Заголовок заметки" autocomplete="off" maxlength="200">
+            <div class="note-meta">
+              <label class="folder-field">
+                <span>Папка</span>
+                <input id="note-folder" type="text" list="folder-list" placeholder="Без папки" autocomplete="off" maxlength="80">
+                <datalist id="folder-list"></datalist>
+              </label>
+              <span class="updated" id="note-updated"></span>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="seg" role="group" aria-label="Режим отображения">
+              <button class="seg-btn" type="button" id="view-edit" aria-pressed="true">Редактор</button>
+              <button class="seg-btn" type="button" id="view-preview" aria-pressed="false">Предпросмотр</button>
+            </div>
+            <span class="spacer"></span>
+            <button class="btn small" type="button" id="btn-download-md">Скачать .md</button>
+            <button class="btn small danger" type="button" id="btn-delete-note">Удалить</button>
+          </div>
+
+          <label class="sr-only" for="note-body">Текст заметки в Markdown</label>
+          <textarea class="note-body" id="note-body" spellcheck="false" placeholder="Пишите в Markdown: # заголовок, **жирный**, - список, `код`, > цитата…"></textarea>
+          <div class="note-preview markdown" id="note-preview" hidden aria-live="off"></div>
+        </section>
+
+        <section class="empty-pane" id="notes-empty" hidden>
+          <div class="empty-icon" aria-hidden="true">🗒️</div>
+          <h2>Заметок пока нет</h2>
+          <p>Нажмите «Новая заметка», чтобы начать. Заметки сохраняются автоматически и остаются в этом браузере.</p>
+          <button class="btn primary" type="button" id="btn-new-note-empty">＋ Создать заметку</button>
+        </section>
+      </div>
+
+      <p class="hint"><b>Ctrl+S</b> сохраняет сразу; обычно заметка сохраняется сама через пару мгновений после ввода. «Экспорт JSON» — резервная копия всех заметок; «Импорт…» понимает JSON, а также файлы <b>.md</b>/<b>.txt</b> (добавляет как новую заметку). Если очистить данные сайта в браузере, заметки удалятся — держите копию.</p>
+      <a id="dl-notes" download="" href="#" hidden></a>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>andrewrush · офисные инструменты · заметки хранятся локально в браузере</span>
+    <span><a href="../tools/">Каталог</a> · <a href="../">Портфолио</a> · <a href="https://github.com/andrewrush/office" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script src="assets/md-parse.js"></script>
+<script src="assets/notes-db.js"></script>
+<script src="assets/notes-ui.js"></script>
+</body>
+</html>

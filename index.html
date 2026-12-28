@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>andrewrush — офисные инструменты</title>
-<meta name="description" content="Офисные инструменты в браузере: PDF-комбайн, Сравнение текстов, Markdown-редактор, списки задач. Файлы не покидают устройство.">
+<meta name="description" content="Офисные инструменты в браузере: PDF-комбайн, Сравнение текстов, Заметки, Markdown-редактор, списки задач. Файлы не покидают устройство.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="andrewrush — офисные инструменты">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="andrewrush — офисные инструменты">
-<meta property="og:description" content="PDF-комбайн, Сравнение текстов, Markdown-редактор, списки задач и другие офисные инструменты в браузере. Без регистрации.">
+<meta property="og:description" content="PDF-комбайн, Сравнение текстов, Заметки, Markdown-редактор, списки задач и другие офисные инструменты в браузере. Без регистрации.">
 <meta property="og:url" content="https://andrewrush.github.io/office/">
 <meta property="og:image" content="https://andrewrush.github.io/assets/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5fae'/%3E%3Ctext x='16' y='22' font-family='Segoe UI,Arial' font-size='18' font-weight='700' text-anchor='middle' fill='%23fff'%3Eo%3C/text%3E%3C/svg%3E">
@@ -77,6 +77,7 @@
     <nav>
       <a href="pdf.html">PDF-комбайн</a>
       <a href="text-diff.html">Сравнение текстов</a>
+      <a href="notes.html">Заметки</a>
       <a href="https://andrewrush.github.io/tools/">Каталог</a>
       <a href="https://andrewrush.github.io/">Портфолио</a>
       <a href="https://github.com/andrewrush/office" target="_blank" rel="noopener">GitHub</a>
@@ -144,11 +145,12 @@
           </div>
         </article>
         <article class="card">
-          <div class="thumb thumb-ph" aria-hidden="true"><span class="ph-icon">🗒️</span><span class="ph-label">Скоро</span></div>
+          <a class="thumb" href="notes.html" aria-label="Открыть: Заметки"><img src="assets/notes-preview.jpg" alt="Заметки: список, редактор и предпросмотр Markdown" width="640" height="400" loading="lazy" decoding="async"></a>
           <div class="card-body">
-            <div class="meta"><span class="chip">📄 Офис</span><span class="badge">В планах</span></div>
-            <h3>Заметки</h3>
-            <p>Локальные заметки в Markdown: папки, поиск, офлайн-хранение в IndexedDB.</p>
+            <div class="meta"><span class="chip">📄 Офис</span></div>
+            <h3><a href="notes.html">Заметки</a></h3>
+            <p>Локальные заметки в Markdown: папки, поиск, предпросмотр, скачивание .md, резервная копия JSON и хранение в IndexedDB.</p>
+            <div class="links"><a href="notes.html">Открыть →</a></div>
           </div>
         </article>
         <article class="card">
