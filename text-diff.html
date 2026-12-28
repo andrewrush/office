@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сравнение текстов — andrewrush</title>
+<meta name="description" content="Сравнение двух текстов в браузере: построчный и посимвольный diff, объединённый вид и бок о бок, подсветка изменений, копирование и скачивание unified diff. Тексты не покидают устройство.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="andrewrush — офисные инструменты">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Сравнение текстов — andrewrush">
+<meta property="og:description" content="Найдите различия между двумя версиями текста: построчный и посимвольный diff, два вида отображения, unified diff для скачивания. Всё локально в браузере.">
+<meta property="og:url" content="https://andrewrush.github.io/office/text-diff.html">
+<meta property="og:image" content="https://andrewrush.github.io/assets/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5fae'/%3E%3Ctext x='16' y='22' font-family='Segoe UI,Arial' font-size='18' font-weight='700' text-anchor='middle' fill='%23fff'%3E%E2%87%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/text-diff.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../tools/" style="text-decoration:none">andrew<span>rush</span><small>Сравнение текстов</small></a>
+    <nav>
+      <a href="index.html">Офис</a>
+      <a href="../tools/">Каталог</a>
+      <a href="../">Портфолио</a>
+      <a href="https://github.com/andrewrush/office" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <h1>Сравнение текстов</h1>
+    <p>Вставьте две версии текста или загрузите файлы — инструмент покажет добавленные, удалённые и изменённые строки, подсветит различия внутри строк и соберёт unified diff для скачивания. Всё считается локально в браузере, тексты никуда не отправляются.</p>
+  </div>
+
+  <div class="wrap">
+    <section class="card tool" aria-label="Сравнение двух текстов">
+      <div class="editors">
+        <div class="editor" id="editor-a">
+          <div class="editor-head">
+            <label for="text-a">Исходный текст</label>
+            <div class="editor-actions">
+              <span class="fname" id="fname-a" hidden></span>
+              <button class="btn small" type="button" id="btn-file-a">Файл…</button>
+              <input class="sr-only" id="file-a" type="file">
+            </div>
+          </div>
+          <textarea id="text-a" class="text-input" spellcheck="false" wrap="off" placeholder="Вставьте исходный текст или перетащите файл сюда…" aria-describedby="meta-a"></textarea>
+          <div class="editor-foot" id="meta-a">0 строк · 0 символов</div>
+        </div>
+        <div class="editor" id="editor-b">
+          <div class="editor-head">
+            <label for="text-b">Изменённый текст</label>
+            <div class="editor-actions">
+              <span class="fname" id="fname-b" hidden></span>
+              <button class="btn small" type="button" id="btn-file-b">Файл…</button>
+              <input class="sr-only" id="file-b" type="file">
+            </div>
+          </div>
+          <textarea id="text-b" class="text-input" spellcheck="false" wrap="off" placeholder="Вставьте изменённый текст или перетащите файл сюда…" aria-describedby="meta-b"></textarea>
+          <div class="editor-foot" id="meta-b">0 строк · 0 символов</div>
+        </div>
+      </div>
+
+      <div class="toolbar controls">
+        <div class="field">
+          <span id="lbl-view">Вид</span>
+          <div class="seg" role="group" aria-labelledby="lbl-view">
+            <button class="seg-btn" type="button" id="view-unified" aria-pressed="true">Объединённый</button>
+            <button class="seg-btn" type="button" id="view-split" aria-pressed="false">Бок о бок</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>Контекст</span>
+          <select id="diff-context">
+            <option value="all">Все строки</option>
+            <option value="3" selected>3 строки</option>
+            <option value="1">1 строка</option>
+            <option value="0">Только изменения</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="opt-case"><span>Игнорировать регистр</span></label>
+        <label class="check"><input type="checkbox" id="opt-ws"><span>Игнорировать пробелы</span></label>
+        <label class="check"><input type="checkbox" id="opt-words" checked><span>Подсвечивать слова</span></label>
+      </div>
+
+      <div class="toolbar actions">
+        <button class="btn primary" type="button" id="btn-diff" disabled>Сравнить</button>
+        <button class="btn" type="button" id="btn-swap" disabled title="Поменять тексты местами">⇄ Поменять</button>
+        <span class="spacer"></span>
+        <button class="btn ghost" type="button" id="btn-sample">Пример</button>
+        <button class="btn ghost" type="button" id="btn-clear" disabled>Очистить</button>
+      </div>
+
+      <p class="hint">Подсказка: <b>Ctrl+Enter</b> в любом поле запускает сравнение. Файлы читаются как текст UTF-8; можно перетаскивать их прямо в поля. Настройки вида и сравнения запоминаются в браузере, сами тексты не сохраняются. Скачиваемый <b>.diff</b> — стандартный unified diff с 3 строками контекста.</p>
+      <p class="status" id="status-diff" role="status" aria-live="polite"></p>
+
+      <div class="result" id="result-diff" hidden>
+        <div class="result-head">
+          <div class="stats" id="diff-stats" aria-label="Статистика различий"></div>
+          <div class="result-actions">
+            <button class="btn small" type="button" id="btn-copy-diff">Копировать diff</button>
+            <a class="btn small" id="dl-diff" download="changes.diff" href="#">Скачать .diff</a>
+          </div>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span class="lg lg-add">+ добавлено</span>
+          <span class="lg lg-del">− удалено</span>
+          <span class="lg lg-mod">~ изменено</span>
+        </div>
+        <div class="diff-view" id="diff-view" tabindex="0" aria-label="Результат сравнения"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>andrewrush · офисные инструменты · тексты обрабатываются локально в браузере</span>
+    <span><a href="../tools/">Каталог</a> · <a href="../">Портфолио</a> · <a href="https://github.com/andrewrush/office" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script src="assets/text-diff-core.js"></script>
+<script src="assets/text-diff-ui.js"></script>
+</body>
+</html>
