@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Редактор субтитров SRT/VTT — andrewrush</title>
+<meta name="description" content="Редактор субтитров SRT и VTT в браузере: правка текста и таймингов, сдвиг всех реплик, конвертация SRT ↔ VTT, предпросмотр с видео, копирование и скачивание. Файлы не покидают устройство.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="andrewrush — офисные инструменты">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Редактор субтитров SRT/VTT — andrewrush">
+<meta property="og:description" content="Правка таймингов и текста субтитров, сдвиг всех реплик, конвертация SRT ↔ VTT и предпросмотр с видео. Работает локально в браузере.">
+<meta property="og:url" content="https://andrewrush.github.io/office/subtitles.html">
+<meta property="og:image" content="https://andrewrush.github.io/assets/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5fae'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,Arial' font-size='16' font-weight='700' text-anchor='middle' fill='%23fff'%3E%F0%9F%92%AC%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/subtitles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../tools/" style="text-decoration:none">andrew<span>rush</span><small>Субтитры</small></a>
+    <nav>
+      <a href="index.html">Офис</a>
+      <a href="pdf.html">PDF-комбайн</a>
+      <a href="ocr.html">OCR</a>
+      <a href="tables.html">Таблицы</a>
+      <a href="text-diff.html">Сравнение текстов</a>
+      <a href="notes.html">Заметки</a>
+      <a href="../tools/">Каталог</a>
+      <a href="../">Портфолио</a>
+      <a href="https://github.com/andrewrush/office" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <h1>Редактор субтитров SRT/VTT</h1>
+    <p>Откройте <b>.srt</b> или <b>.vtt</b> (или вставьте свой пример / перетащите файл): правьте текст и тайминги реплик, сдвигайте все субтитры разом, проверяйте синхронизацию с <b>видео</b> и сохраняйте результат в <b>SRT</b> или <b>VTT</b>. Всё работает локально в браузере — файлы никуда не отправляются.</p>
+  </div>
+
+  <div class="wrap">
+    <section class="card tool" id="tool" aria-label="Редактор субтитров">
+      <div class="toolbar">
+        <button class="btn primary" type="button" id="btn-open">Открыть…</button>
+        <input class="sr-only" id="file-input" type="file" accept=".srt,.vtt,.txt,text/vtt,text/plain,application/x-subrip">
+        <button class="btn" type="button" id="btn-sample">Пример</button>
+        <button class="btn ghost" type="button" id="btn-clear">Очистить</button>
+        <span class="spacer"></span>
+        <label class="field" for="shift-sec"><span>Сдвиг, с</span>
+          <input class="num" id="shift-sec" type="number" step="0.1" value="0" inputmode="decimal" aria-label="Сдвиг всех реплик в секундах">
+        </label>
+        <button class="btn" type="button" id="btn-shift">Применить сдвиг</button>
+        <span class="sep" aria-hidden="true"></span>
+        <label class="field" for="format-select"><span>Формат</span>
+          <select id="format-select">
+            <option value="srt" selected>SRT</option>
+            <option value="vtt">VTT</option>
+          </select>
+        </label>
+        <button class="btn" type="button" id="btn-copy">Копировать</button>
+        <button class="btn primary" type="button" id="btn-download">Скачать .srt</button>
+      </div>
+
+      <p class="status" id="status-sub" role="status" aria-live="polite"></p>
+
+      <div class="list-head">
+        <span class="list-title">Реплики</span>
+        <span class="sub-stats" id="sub-stats"></span>
+        <span class="spacer"></span>
+        <button class="btn small" type="button" id="btn-add">＋ Реплика</button>
+      </div>
+
+      <ul class="parse-errors" id="parse-errors" hidden aria-label="Пропущенные блоки"></ul>
+
+      <div class="sub-grid">
+        <div class="editor-col">
+          <div class="cues" id="cues" hidden></div>
+          <div class="empty" id="cue-empty">
+            <div class="empty-icon" aria-hidden="true">💬</div>
+            <p><b>Субтитров пока нет.</b> Нажмите «Открыть…», перетащите .srt/.vtt в окно или нажмите «Пример», чтобы посмотреть, как всё устроено.</p>
+          </div>
+        </div>
+
+        <aside class="side" aria-label="Предпросмотр с видео">
+          <div class="video-wrap" id="video-wrap">
+            <video id="preview-video" controls playsinline preload="metadata" hidden></video>
+            <div class="video-empty" id="video-empty">Видео не выбрано.<br>Выберите локальный файл, чтобы проверить синхронизацию субтитров.</div>
+            <div class="sub-overlay" id="sub-overlay" hidden></div>
+          </div>
+          <div class="side-controls">
+            <input class="sr-only" id="video-input" type="file" accept="video/*,.mp4,.webm,.mkv,.mov,.m4v,.ogv,.avi">
+            <button class="btn small" type="button" id="btn-video">Выбрать видео…</button>
+            <span class="video-name" id="video-name">только локально</span>
+          </div>
+          <p class="side-hint">Нажмите на реплику слева, чтобы перейти к её началу в видео. Без видео внизу показывается выбранная реплика. Видео не покидает устройство.</p>
+        </aside>
+      </div>
+
+      <p class="hint">Поддерживаются <b>SRT</b> и <b>WebVTT</b>: реплики, многострочный текст, идентификаторы и настройки VTT, комментарии <code>NOTE</code>. Таймкоды можно вводить как <code>00:01:02,500</code> или <code>00:01:02.500</code> (запятая и точка равнозначны). Сдвиг применяется ко всем репликам сразу, отрицательные значения сдвигают раньше (время не уходит ниже нуля). Замечания вроде «конец не позже начала» или «быстро: 25 зн/с» подсвечиваются, но не мешают сохранению; некорректный таймкод нужно исправить до копирования или скачивания.</p>
+      <a id="dl-sub" download="" href="#" hidden></a>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>andrewrush · офисные инструменты · субтитры редактируются локально в браузере</span>
+    <span><a href="../tools/">Каталог</a> · <a href="../">Портфолио</a> · <a href="https://github.com/andrewrush/office" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script src="assets/subtitles-core.js"></script>
+<script src="assets/subtitles-ui.js"></script>
+</body>
+</html>
