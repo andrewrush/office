@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Документы Microsoft Office: просмотр и редактирование DOCX, XLSX, PPTX — andrewrush</title>
+<meta name="description" content="Открыть DOCX, XLSX и PPTX прямо в браузере: просмотр документов Word, книг Excel и презентаций PowerPoint, базовое редактирование текста и ячеек, сохранение в новый файл. Файлы не покидают устройство.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="andrewrush — офисные инструменты">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Документы Microsoft Office — andrewrush">
+<meta property="og:description" content="Просмотр и базовое редактирование DOCX, XLSX и PPTX в браузере без загрузки на сервер.">
+<meta property="og:url" content="https://andrewrush.github.io/office/office-viewer.html">
+<meta property="og:image" content="https://andrewrush.github.io/assets/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5fae'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,Arial' font-size='16' font-weight='700' text-anchor='middle' fill='%23fff'%3E%F0%9F%93%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/office-viewer.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../tools/" style="text-decoration:none">andrew<span>rush</span><small>Документы</small></a>
+    <nav>
+      <a href="index.html">Офис</a>
+      <a href="pdf.html">PDF-комбайн</a>
+      <a href="ocr.html">OCR</a>
+      <a href="tables.html">Таблицы</a>
+      <a href="text-diff.html">Сравнение текстов</a>
+      <a href="notes.html">Заметки</a>
+      <a href="subtitles.html">Субтитры</a>
+      <a href="../tools/">Каталог</a>
+      <a href="../">Портфолио</a>
+      <a href="https://github.com/andrewrush/office" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <h1>Документы Microsoft Office</h1>
+    <p>Откройте <b>.docx</b>, <b>.xlsx</b> или <b>.pptx</b> — документ Word, книгу Excel или презентацию PowerPoint. Текст абзацев, ячейки таблиц и текст на слайдах можно править прямо на странице и сохранить результат в новый файл. Всё разбирается локально в браузере — файлы никуда не отправляются.</p>
+  </div>
+
+  <div class="wrap">
+    <section class="card tool" id="tool" aria-label="Документы Microsoft Office">
+      <div class="toolbar">
+        <button class="btn primary" type="button" id="btn-open">Открыть…</button>
+        <input class="sr-only" id="file-input" type="file" accept=".docx,.xlsx,.pptx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+        <span class="sep" aria-hidden="true"></span>
+        <label class="field" for="sample-select"><span>Пример</span>
+          <select id="sample-select">
+            <option value="docx" selected>DOCX</option>
+            <option value="xlsx">XLSX</option>
+            <option value="pptx">PPTX</option>
+          </select>
+        </label>
+        <button class="btn" type="button" id="btn-sample">Показать</button>
+        <button class="btn ghost" type="button" id="btn-clear">Очистить</button>
+        <span class="spacer"></span>
+        <button class="btn primary" type="button" id="btn-download" disabled>Скачать</button>
+      </div>
+
+      <p class="status" id="status-doc" role="status" aria-live="polite"></p>
+
+      <p class="doc-meta">
+        <span class="doc-info" id="doc-info"></span>
+        <span class="edit-info" id="edit-info" hidden></span>
+      </p>
+
+      <div class="xl-bar" id="xl-bar" hidden>
+        <span class="xl-ref" id="xl-ref" aria-label="Адрес выбранной ячейки">A1</span>
+        <input class="xl-formula" id="xl-formula" type="text" readonly aria-label="Значение или формула выбранной ячейки" placeholder="Выберите ячейку">
+      </div>
+
+      <div class="slide-nav" id="slide-nav" hidden>
+        <button class="btn small" type="button" id="btn-prev" aria-label="Предыдущий слайд">← Назад</button>
+        <span class="slide-label" id="slide-label">Слайд 1 из 1</span>
+        <button class="btn small" type="button" id="btn-next" aria-label="Следующий слайд">Вперёд →</button>
+        <div class="slide-list" id="slide-list" aria-label="Слайды"></div>
+      </div>
+
+      <div class="sheet-tabs" id="sheet-tabs" hidden aria-label="Листы книги"></div>
+
+      <div class="viewer-empty" id="viewer-empty">
+        <div class="empty-icon" aria-hidden="true">📄</div>
+        <p><b>Документ не открыт.</b> Нажмите «Открыть…», перетащите файл <b>.docx</b>, <b>.xlsx</b> или <b>.pptx</b> в окно или выберите пример и нажмите «Показать».</p>
+      </div>
+      <div class="viewer" id="viewer" hidden></div>
+
+      <p class="hint">Кликните по абзацу в документе, по ячейке листа или по тексту на слайде — и правьте как в обычном текстовом поле. <b>DOCX</b>: заголовки, списки, таблицы, картинки, жирный/курсив/подчёркивание; сохраняются стиль абзаца и форматирование первого фрагмента. <b>XLSX</b>: листы, числа, даты, логические значения, объединённые ячейки; при правке ячейки её формула заменяется введённым значением, новые значения сохраняются как текст, число или ИСТИНА/ЛОЖЬ. <b>PPTX</b>: слайды, фигуры, текст, картинки и таблицы; редактируется текст фигур, таблицы пока только для просмотра. Старые форматы <code>.doc</code>, <code>.xls</code>, <code>.ppt</code> не поддерживаются — сохраните файл в новом формате. Диаграммы, анимация и векторные изображения EMF/WMF не отображаются. Результат сохраняется в новый файл с суффиксом <code>-out</code>.</p>
+      <a id="dl-doc" download="" href="#" hidden></a>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>andrewrush · офисные инструменты · документы открываются и сохраняются локально в браузере</span>
+    <span><a href="../tools/">Каталог</a> · <a href="../">Портфолио</a> · <a href="https://github.com/andrewrush/office" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script src="assets/office-ooxml.js"></script>
+<script src="assets/office-docx.js"></script>
+<script src="assets/office-xlsx.js"></script>
+<script src="assets/office-pptx.js"></script>
+<script src="assets/office-samples.js"></script>
+<script src="assets/office-viewer-ui.js"></script>
+</body>
+</html>

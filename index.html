@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>andrewrush — офисные инструменты</title>
-<meta name="description" content="Офисные инструменты в браузере: PDF-комбайн, OCR, Таблицы и CSV/XLSX, Редактор субтитров SRT/VTT, Сравнение текстов, Заметки, Markdown-редактор, списки задач. Файлы не покидают устройство.">
+<meta name="description" content="Офисные инструменты в браузере: PDF-комбайн, OCR, Документы Microsoft Office (DOCX/XLSX/PPTX), Таблицы и CSV/XLSX, Редактор субтитров SRT/VTT, Сравнение текстов, Заметки, Markdown-редактор. Файлы не покидают устройство.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="andrewrush — офисные инструменты">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="andrewrush — офисные инструменты">
-<meta property="og:description" content="PDF-комбайн, OCR, Таблицы и CSV/XLSX, Редактор субтитров SRT/VTT, Сравнение текстов, Заметки, Markdown-редактор, списки задач и другие офисные инструменты в браузере. Без регистрации.">
+<meta property="og:description" content="PDF-комбайн, OCR, Документы Microsoft Office (DOCX/XLSX/PPTX), Таблицы и CSV/XLSX, Редактор субтитров SRT/VTT, Сравнение текстов, Заметки и другие офисные инструменты в браузере. Без регистрации.">
 <meta property="og:url" content="https://andrewrush.github.io/office/">
 <meta property="og:image" content="https://andrewrush.github.io/assets/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5fae'/%3E%3Ctext x='16' y='22' font-family='Segoe UI,Arial' font-size='18' font-weight='700' text-anchor='middle' fill='%23fff'%3Eo%3C/text%3E%3C/svg%3E">
@@ -77,6 +77,7 @@
     <nav>
       <a href="pdf.html">PDF-комбайн</a>
       <a href="ocr.html">OCR</a>
+      <a href="office-viewer.html">Документы</a>
       <a href="tables.html">Таблицы</a>
       <a href="subtitles.html">Субтитры</a>
       <a href="text-diff.html">Сравнение текстов</a>
@@ -132,11 +133,12 @@
           </div>
         </article>
         <article class="card">
-          <div class="thumb thumb-ph" aria-hidden="true"><span class="ph-icon">📝</span><span class="ph-label">Скоро</span></div>
+          <a class="thumb" href="office-viewer.html" aria-label="Открыть: Документы Microsoft Office"><img src="assets/office-viewer-preview.jpg" alt="Документы Microsoft Office: пример презентации PPTX в просмотрщике" width="640" height="400" loading="lazy" decoding="async"></a>
           <div class="card-body">
-            <div class="meta"><span class="chip">📄 Офис</span><span class="badge">В планах</span></div>
-            <h3>Документы Microsoft Office</h3>
-            <p>Просмотр и базовое редактирование DOCX, XLSX и PPTX прямо в браузере.</p>
+            <div class="meta"><span class="chip">📄 Офис</span></div>
+            <h3><a href="office-viewer.html">Документы Microsoft Office</a></h3>
+            <p>Просмотр и базовое редактирование DOCX, XLSX и PPTX прямо в браузере: текст абзацев Word, ячейки Excel (листы, формулы, даты, объединения) и текст фигур PowerPoint; сохранение в новый файл, примеры и всё локально.</p>
+            <div class="links"><a href="office-viewer.html">Открыть →</a></div>
           </div>
         </article>
         <article class="card">
@@ -144,7 +146,7 @@
           <div class="card-body">
             <div class="meta"><span class="chip">📄 Офис</span></div>
             <h3><a href="tables.html">Таблицы и CSV/XLSX</a></h3>
-            <p>Редактор таблиц: открытие и сохранение CSV/XLSX, несколько листов, формулы (SUM, AVERAGE, IF, ROUND…), сортировка, строки и столбцы, вставка из буфера и drag&amp;drop.</p>
+            <p>Редактор таблиц: открытие и сохранение CSV/XLSX, несколько листов, более 100 формул (СУММЕСЛИ, ВПР, ИНДЕКС/ПОИСКПОЗ, ЕСЛИ, ТЕКСТ…), выделение диапазонов, маркер автозаполнения с продолжением рядов, диаграммы, сортировка, вставка из буфера и drag&amp;drop.</p>
             <div class="links"><a href="tables.html">Открыть →</a></div>
           </div>
         </article>
@@ -162,7 +164,7 @@
           <div class="card-body">
             <div class="meta"><span class="chip">📄 Офис</span></div>
             <h3><a href="ocr.html">OCR: текст с изображений и PDF</a></h3>
-            <p>Распознавание текста с картинок, скриншотов и PDF локально в браузере (Tesseract.js WASM): русский и английский, вставка из буфера, редактирование, копирование и скачивание .txt.</p>
+            <p>Распознавание текста с картинок, скриншотов и PDF (все страницы, без лимита) локально в браузере (Tesseract.js WASM): русский и английский, вставка из буфера, редактирование, копирование и скачивание .txt.</p>
             <div class="links"><a href="ocr.html">Открыть →</a></div>
           </div>
         </article>
