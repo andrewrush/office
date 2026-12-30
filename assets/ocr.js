@@ -7,7 +7,6 @@
 
   const MAX_IMAGE_SIDE = 3600;
   const PDF_RENDER_SCALE = 2.2;
-  const MAX_PDF_PAGES = 30;
   const MAX_FILE_BYTES = 60 * 1024 * 1024;
   const IMAGE_RE = /\.(png|jpe?g|webp|bmp|gif|avif)$/i;
   const INIT_SHARE = 0.12;
@@ -298,7 +297,6 @@
         if (f.pdfLoading) t += " · читаю…";
         else if (f.pdfPages) {
           t += " · " + f.pdfPages + " " + plural(f.pdfPages, "страница", "страницы", "страниц");
-          if (f.pdfPages > MAX_PDF_PAGES) t += " (обработаю первые " + MAX_PDF_PAGES + ")";
         }
         parts.push(t);
       } else if (f.kind === "image") {
@@ -464,7 +462,7 @@
           f.pages = [];
           f.donePages = 0;
           f.error = "";
-          f.planPages = f.kind === "pdf" ? Math.min(f.pdfPages || 0, MAX_PDF_PAGES) : 1;
+          f.planPages = f.kind === "pdf" ? (f.pdfPages || 0) : 1;
         });
         pagesTotal = list.reduce(function (n, f) { return n + (f.planPages || 0); }, 0);
         if (!pagesTotal) {
