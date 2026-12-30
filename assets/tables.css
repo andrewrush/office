@@ -87,16 +87,38 @@ nav a:hover { color: var(--accent); text-decoration: none; }
 .grid-wrap.is-drag { outline: 2px dashed var(--accent); outline-offset: -4px; background: var(--accent-soft); }
 .grid { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 13.5px; }
 .grid th, .grid td { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-.grid thead th { position: sticky; top: 0; z-index: 3; background: var(--bg); color: var(--muted); font-weight: 700; font-size: 12px; text-align: center; padding: 6px 8px; min-width: 96px; user-select: none; }
-.grid thead th.corner { left: 0; z-index: 4; min-width: 44px; width: 44px; }
-.grid tbody th { position: sticky; left: 0; z-index: 2; background: var(--bg); color: var(--muted); font-weight: 600; font-size: 12px; text-align: center; padding: 6px 8px; min-width: 44px; width: 44px; user-select: none; }
+.grid thead th { position: sticky; top: 0; z-index: 7; background: var(--bg); color: var(--muted); font-weight: 700; font-size: 12px; text-align: center; padding: 6px 8px; min-width: 96px; user-select: none; }
+.grid thead th.corner { left: 0; z-index: 8; min-width: 44px; width: 44px; }
+.grid tbody th { position: sticky; left: 0; z-index: 6; background: var(--bg); color: var(--muted); font-weight: 600; font-size: 12px; text-align: center; padding: 6px 8px; min-width: 44px; width: 44px; user-select: none; }
 .grid th.hl { background: var(--accent-soft); color: var(--text); }
 .grid td.cell { min-width: 96px; max-width: 360px; padding: 6px 8px; background: var(--card); color: var(--text); white-space: pre; vertical-align: top; outline: none; cursor: cell; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .grid td.cell.has-formula { background: color-mix(in srgb, var(--accent-soft) 55%, var(--card)); }
 .grid td.cell.has-error { color: var(--danger); font-weight: 600; }
+.grid td.cell.in-range { background: color-mix(in srgb, var(--accent-soft) 62%, var(--card)); }
+.grid td.cell.in-range.has-formula { background: color-mix(in srgb, var(--accent-soft) 82%, var(--card)); }
 .grid td.cell.selected { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent-soft) 75%, var(--card)); }
 .grid td.cell:focus { background: var(--card); box-shadow: inset 0 0 0 2px var(--accent); overflow: visible; text-overflow: clip; position: relative; z-index: 1; }
 .grid td.cell:focus.has-formula { background: var(--card); }
+
+/* Рамка выделенного диапазона и маркер заполнения (координаты — внутри прокручиваемой области) */
+.grid-wrap .range-box { position: absolute; z-index: 4; border: 2px solid var(--accent); border-radius: 2px; pointer-events: none; box-sizing: border-box; }
+.grid-wrap .fill-preview { position: absolute; z-index: 4; border: 2px dashed var(--accent); background: color-mix(in srgb, var(--accent-soft) 45%, transparent); border-radius: 2px; pointer-events: none; box-sizing: border-box; }
+.grid-wrap .fill-handle { position: absolute; z-index: 5; width: 10px; height: 10px; padding: 0; border: 1px solid var(--card); background: var(--accent); border-radius: 1px; cursor: crosshair; box-sizing: border-box; touch-action: none; }
+.grid-wrap .fill-handle:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+.sel-info { margin-top: 2px; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.chart-group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+.chart-card { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 10px 12px 8px; min-width: 0; }
+.chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chart-title { font-size: 13px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.chart-del { padding: 2px 8px; font-size: 16px; line-height: 1.2; }
+.chart-svg { display: block; width: 100%; height: auto; margin-top: 4px; }
+.chart-svg text { font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+.chart-axis { fill: var(--muted); }
+.chart-val { fill: var(--text); }
+.chart-grid { stroke: var(--border); stroke-width: 1; }
+.chart-zero { stroke: var(--muted); stroke-width: 1; }
+.chart-empty { font-size: 13px; color: var(--muted); padding: 18px 0; }
 
 .sort-group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .lbl { font-size: 13px; color: var(--muted); }

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Таблицы и CSV/XLSX — andrewrush</title>
-<meta name="description" content="Редактор таблиц в браузере: открытие и сохранение CSV и XLSX, несколько листов, формулы (SUM, IF, ROUND и др.), сортировка, добавление и удаление строк и столбцов. Файлы не покидают устройство.">
+<meta name="description" content="Редактор таблиц в браузере: открытие и сохранение CSV и XLSX, несколько листов, более 100 формул (СУММЕСЛИ, ВПР, ИНДЕКС/ПОИСКПОЗ, ЕСЛИ, ТЕКСТ и др.), выделение диапазонов, автозаполнение с продолжением рядов, диаграммы, сортировка. Файлы не покидают устройство.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="andrewrush — офисные инструменты">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="Таблицы и CSV/XLSX — andrewrush">
-<meta property="og:description" content="Редактор таблиц с формулами, сортировкой, импортом и экспортом CSV/XLSX. Работает локально в браузере, без регистрации.">
+<meta property="og:description" content="Редактор таблиц с формулами, выделением диапазонов, автозаполнением, диаграммами, сортировкой, импортом и экспортом CSV/XLSX. Работает локально в браузере.">
 <meta property="og:url" content="https://andrewrush.github.io/office/tables.html">
 <meta property="og:image" content="https://andrewrush.github.io/assets/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5fae'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,Arial' font-size='17' font-weight='700' text-anchor='middle' fill='%23fff'%3E%F0%9F%93%8A%3C/text%3E%3C/svg%3E">
@@ -35,7 +35,7 @@
 <main>
   <div class="hero wrap">
     <h1>Таблицы и CSV/XLSX</h1>
-    <p>Редактор таблиц прямо в браузере: откройте <b>CSV</b> или <b>XLSX</b>, редактируйте ячейки, считайте формулы (<b>=SUM(A1:A5)</b>, <b>=IF(…)</b>, <b>=ROUND(…)</b>), сортируйте, добавляйте строки, столбцы и листы, а затем сохраните результат в CSV или XLSX. Файлы никуда не отправляются.</p>
+    <p>Редактор таблиц прямо в браузере: откройте <b>CSV</b> или <b>XLSX</b>, редактируйте ячейки, считайте формулы (<b>=SUM(A1:A5)</b>, <b>=IF(…)</b>, <b>=СУММЕСЛИ(…)</b>, <b>=ВПР(…)</b> и десятки других), выделяйте диапазоны, тяните <b>маркер автозаполнения</b> за правый нижний угол (копирование формул со сдвигом ссылок и продолжение рядов чисел, дат, дней недели и месяцев), стройте <b>диаграммы</b> по выделенному диапазону, сортируйте, добавляйте строки, столбцы и листы, а затем сохраните результат в CSV или XLSX. Файлы никуда не отправляются.</p>
   </div>
 
   <div class="wrap">
@@ -57,7 +57,6 @@
         <label class="sr-only" for="fx-input">Значение или формула выбранной ячейки</label>
         <input class="fx-input" id="fx-input" type="text" autocomplete="off" spellcheck="false" placeholder="Значение или формула, например =SUM(A1:A5)">
       </div>
-
       <div class="sheet-bar">
         <div class="sheet-tabs" id="sheet-tabs" role="tablist" aria-label="Листы"></div>
         <button class="btn small" type="button" id="btn-add-sheet">＋ Лист</button>
@@ -65,6 +64,9 @@
 
       <div class="grid-wrap" id="grid-wrap" aria-label="Таблица">
         <table class="grid" id="grid"></table>
+        <div class="range-box" id="range-box" hidden></div>
+        <div class="fill-preview" id="fill-preview" hidden></div>
+        <div class="fill-handle" id="fill-handle" title="Потяните за маркер, чтобы скопировать формулу или продолжить ряд" hidden></div>
       </div>
 
       <div class="toolbar edits">
@@ -80,6 +82,17 @@
           <label class="check"><input type="checkbox" id="opt-header" checked><span>первая строка — заголовок</span></label>
         </span>
         <span class="sep" aria-hidden="true"></span>
+        <span class="chart-group">
+          <label class="field"><span>График</span>
+            <select id="chart-type">
+              <option value="bar" selected>столбчатый</option>
+              <option value="line">линейный</option>
+              <option value="pie">круговой</option>
+            </select>
+          </label>
+          <button class="btn small" type="button" id="btn-chart" title="Построить диаграмму по выделенному диапазону">Построить</button>
+        </span>
+        <span class="sep" aria-hidden="true"></span>
         <label class="field"><span>Разделитель CSV</span>
           <select id="csv-delim">
             <option value=";" selected>; точка с запятой</option>
@@ -92,8 +105,11 @@
       </div>
 
       <p class="status" id="status-tables" role="status" aria-live="polite"></p>
+      <div class="sel-info" id="sel-info" aria-live="polite" hidden></div>
 
-      <p class="hint">Щёлкните по ячейке и вводите значение; <b>Enter</b> — вниз, <b>Tab</b> — вправо, <b>Esc</b> — отмена правки ячейки. Формулы начинаются с <b>=</b>: <b>SUM</b>, <b>AVERAGE</b>, <b>MIN</b>, <b>MAX</b>, <b>COUNT</b>, <b>COUNTA</b>, <b>IF</b>, <b>ROUND</b>, <b>ABS</b>, <b>SQRT</b>, <b>PRODUCT</b>, <b>LEN</b>, <b>CONCAT</b>; арифметика <b>+ − * / ^ %</b>, сравнения <b>= &lt;&gt; &lt; &gt;</b> и склейка <b>&amp;</b>; ссылки вида <b>A1</b>, <b>$B$2</b> и диапазоны <b>A1:C5</b>. Вставка из буфера (Ctrl+V) с табуляцией или строками заполняет несколько ячеек. Файлы обрабатываются локально: до 5000 строк и 200 столбцов, на экране показывается до ~100 столбцов и 200 строк за раз (кнопка «Показать ещё строки»).</p>
+      <div class="charts" id="charts" aria-label="Диаграммы" hidden></div>
+
+      <p class="hint">Щёлкните по ячейке и вводите значение; <b>Enter</b> — вниз, <b>Tab</b> — вправо, <b>Esc</b> — отмена правки ячейки. <b>Выделение диапазона:</b> протяните мышью, щёлкните с <b>Shift</b> или используйте <b>Shift+стрелки</b>; <b>Ctrl+C</b> копирует диапазон, <b>Ctrl+X</b> вырезает, <b>Ctrl+V</b> вставляет, <b>Delete</b> очищает. За правый нижний угол выделения (синий квадратик) — <b>маркер автозаполнения</b>: перетащите его вниз, вверх, вправо или влево; формулы копируются со сдвигом относительных ссылок (абсолютные с <b>$</b> не меняются), а выделение из нескольких ячеек продолжает ряд (числа, даты, <b>Пн…Вс</b>, <b>янв…дек</b>, «Товар 1, Товар 2»). <b>Диаграммы:</b> выделите диапазон с данными и нажмите «Построить» (столбчатая, линейная, круговая). Формулы начинаются с <b>=</b>: <b>SUM</b>, <b>AVERAGE</b>, <b>MIN</b>, <b>MAX</b>, <b>COUNT</b>, <b>COUNTA</b>, <b>IF</b>, <b>IFERROR</b>, <b>AND/OR/NOT</b>, <b>ROUND</b>, <b>ABS</b>, <b>SQRT</b>, <b>SUMIF/COUNTIF/AVERAGEIF</b>, <b>SUMPRODUCT</b>, <b>MEDIAN</b>, <b>STDEV</b>, <b>VLOOKUP/HLOOKUP</b>, <b>INDEX/MATCH</b>, <b>LEFT/RIGHT/MID/LEN</b>, <b>UPPER/LOWER/TRIM/SUBSTITUTE/FIND</b>, <b>TEXT</b>, <b>DATE/YEAR/MONTH/DAY/TODAY/WEEKDAY</b>, <b>ROUNDUP/ROUNDDOWN/INT/MOD/POWER</b>, <b>SIN/COS/TAN/LOG/EXP/PI</b> и русские псевдонимы (<b>СУММ</b>, <b>ЕСЛИ</b>, <b>СУММЕСЛИ</b>, <b>ВПР</b>, <b>ПРОПИСН</b>…). Арифметика <b>+ − * / ^ %</b>, сравнения <b>= &lt;&gt; &lt; &gt;</b> и склейка <b>&amp;</b>; ссылки вида <b>A1</b>, <b>$B$2</b> и диапазоны <b>A1:C5</b>. Вставка из буфера (Ctrl+V) с табуляцией или строками заполняет несколько ячеек. Диаграммы остаются в браузере и не записываются в XLSX (данные листа сохраняются). Файлы обрабатываются локально: до 5000 строк и 200 столбцов, на экране показывается до ~100 столбцов и 200 строк за раз (кнопка «Показать ещё строки»).</p>
       <a id="dl-tables" download="" href="#" hidden></a>
     </section>
   </div>
