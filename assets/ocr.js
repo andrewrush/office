@@ -21,6 +21,7 @@
     logCb: null,
     pdfjs: null,
     dlUrl: null,
+    format: "md",
     cancelSignal: null,
     cancelResolve: null
   };
@@ -97,6 +98,9 @@
       logger: function (m) { if (state.logCb) state.logCb(m); },
       errorHandler: function (e) { if (window.console) console.error("OCR worker:", e); }
     });
+    // явно задаём режим сегментации страницы (PSM 3 — автоматический): так Tesseract
+    // стабильно выделяет заголовки и абзацы в отдельные блоки, а не одну сплошную область
+    try { await worker.setParameters({ tessedit_pageseg_mode: "3" }); } catch (e) { /* необязательно */ }
     state.worker = worker;
     state.workerLang = lang;
     return worker;
@@ -330,14 +334,43 @@
   }
 
   /* ---------- Результат ---------- */
+  function pageMd(p) {
+    return p && p.md != null && p.md !== "" ? p.md : (p ? p.text : "");
+  }
   function buildResultText() {
     const pages = [];
     state.files.forEach(function (f) {
       if (f.pages && f.pages.length) pages.push.apply(pages, f.pages);
     });
     if (!pages.length) return "";
-    if (pages.length === 1) return pages[0].text;
+    const mdMode = state.format !== "plain";
+    if (pages.length === 1) return mdMode ? pageMd(pages[0]) : pages[0].text;
+    if (mdMode) {
+      // страницы разделяются горизонтальной линией, подпись страницы — HTML-комментарий
+      return pages.map(function (p, idx) {
+        const label = String(p.label || "").replace(/--+/g, "-");
+        return (idx ? "\n\n---\n\n" : "") + "<!-- " + label + " -->\n\n" + pageMd(p);
+      }).join("");
+    }
     return pages.map(function (p) { return "--- " + p.label + " ---\n" + p.text; }).join("\n\n");
+  }
+  function updateFormatUi() {
+    const mdMode = state.format !== "plain";
+    const dl = $("btn-download");
+    if (dl) dl.textContent = mdMode ? "Скачать .md" : "Скачать .txt";
+    const sel = $("format-select");
+    if (sel && sel.value !== (mdMode ? "md" : "plain")) sel.value = mdMode ? "md" : "plain";
+  }
+  function renderPreview() {
+    const wrap = $("preview-wrap"), box = $("result-preview");
+    if (!wrap || !box) return;
+    const text = $("result-text").value;
+    const canShow = state.format !== "plain" && !!text && !!(window.OcrMarkdown && typeof window.OcrMarkdown.toHtml === "function");
+    wrap.hidden = !canShow;
+    if (!canShow) { box.innerHTML = ""; return; }
+    let html = "";
+    try { html = window.OcrMarkdown.toHtml(text); } catch (e) { html = ""; }
+    box.innerHTML = html;
   }
   function updateResultStats() {
     const text = $("result-text").value;
@@ -352,6 +385,8 @@
   }
   function updateResult() {
     $("result-text").value = buildResultText();
+    updateFormatUi();
+    renderPreview();
     updateResultStats();
     updateControls();
   }
@@ -394,13 +429,16 @@
   function downloadResult() {
     const text = $("result-text").value;
     if (!text) { setStatus("Нечего скачивать — сначала распознайте текст.", "warn"); return; }
+    const mdMode = state.format !== "plain";
     const names = state.files.filter(function (f) { return f.kind === "image" || f.kind === "pdf"; }).map(function (f) { return f.name; });
     const base = names.length === 1 ? baseName(names[0]) : "ocr";
-    const filename = (base || "ocr") + ".txt";
+    const filename = (base || "ocr") + (mdMode ? ".md" : ".txt");
     if (state.dlUrl) {
       try { URL.revokeObjectURL(state.dlUrl); } catch (e) { /* пусто */ }
     }
-    state.dlUrl = URL.createObjectURL(new Blob(["\ufeff" + text], { type: "text/plain;charset=utf-8" }));
+    state.dlUrl = URL.createObjectURL(mdMode
+      ? new Blob([text], { type: "text/markdown;charset=utf-8" })
+      : new Blob(["\ufeff" + text], { type: "text/plain;charset=utf-8" }));
     const a = $("dl-ocr");
     a.href = state.dlUrl;
     a.download = filename;
@@ -414,6 +452,7 @@
     $("file-input").value = "";
     showProgress(false);
     renderFiles();
+    renderPreview();
     updateResultStats();
     updateControls();
     setStatus("Список файлов и результат очищены.", "ok");
@@ -510,17 +549,33 @@
                   }
                   if (state.cancelRequested) { freeCanvas(canvas); cancelled = true; break; }
                   let res;
-                  const recPromise = worker.recognize(canvas);
+                  // blocks: true — нужны строки/слова с координатами и высотой шрифта для Markdown
+                  const recPromise = worker.recognize(canvas, {}, { blocks: true, text: true });
                   recPromise.catch(function () { /* ошибка придёт через race или при отмене */ });
                   try {
                     res = await Promise.race([recPromise, state.cancelSignal]);
+                  } catch (errRec) {
+                    freeCanvas(canvas);
+                    throw errRec;
+                  }
+                  if (state.cancelRequested) { freeCanvas(canvas); cancelled = true; break; }
+                  let text = "", md = "";
+                  try {
+                    text = cleanText(res && res.data ? res.data.text : "");
+                    md = text;
+                    try {
+                      if (window.OcrMarkdown && typeof window.OcrMarkdown.build === "function") {
+                        md = window.OcrMarkdown.build(res && res.data ? res.data.blocks : null, { canvas: canvas, fallback: text });
+                      }
+                    } catch (eMd) {
+                      md = text;
+                      if (window.console) console.warn("OCR → Markdown:", eMd);
+                    }
                   } finally {
                     freeCanvas(canvas);
                   }
-                  if (state.cancelRequested) { cancelled = true; break; }
-                  const text = cleanText(res && res.data ? res.data.text : "");
                   const label = n > 1 ? f.name + ", стр. " + (i + 1) : f.name;
-                  f.pages.push({ label: label, text: text });
+                  f.pages.push({ label: label, text: text, md: md });
                   f.donePages = f.pages.length;
                   pagesDone++;
                   updateResult();
@@ -657,12 +712,18 @@
       if (reset) setStatus("Язык изменён — нажмите «Распознать», чтобы обработать файлы заново.", "warn");
     });
 
+    $("format-select").addEventListener("change", function () {
+      state.format = this.value === "plain" ? "plain" : "md";
+      updateFormatUi();
+      updateResult();
+    });
     $("btn-recognize").addEventListener("click", function () { runOcr(); });
     $("btn-cancel").addEventListener("click", function () { cancelRun(); });
     $("btn-clear").addEventListener("click", function () { clearAll(); });
     $("btn-copy").addEventListener("click", function () { copyResult(); });
     $("btn-download").addEventListener("click", function () { downloadResult(); });
     $("result-text").addEventListener("input", function () {
+      renderPreview();
       updateResultStats();
       updateControls();
     });
@@ -677,6 +738,7 @@
     }
     bind();
     renderFiles();
+    updateFormatUi();
     updateResultStats();
     updateControls();
   }

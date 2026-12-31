@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OCR: текст с изображений и PDF — andrewrush</title>
-<meta name="description" content="Распознавание текста (OCR) с картинок, скриншотов и PDF в браузере: русский и английский языки, вставка из буфера, редактирование результата, копирование и скачивание .txt. Файлы не покидают устройство.">
+<meta name="description" content="Распознавание текста (OCR) с картинок, скриншотов и PDF в браузере: русский и английский языки, вставка из буфера, сохранение форматирования в Markdown (заголовки, абзацы, списки, таблицы, выделение), предпросмотр, редактирование, копирование и скачивание .md или .txt. Файлы не покидают устройство.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="andrewrush — офисные инструменты">
@@ -37,7 +37,7 @@
 <main>
   <div class="hero wrap">
     <h1>OCR: текст с изображений и PDF</h1>
-    <p>Распознайте текст с <b>картинок</b>, <b>скриншотов</b> и <b>PDF</b> прямо в браузере: русский и английский языки, вставка изображения из буфера обмена (<b>Ctrl+V</b>), редактирование результата, копирование и скачивание <b>.txt</b>. Всё работает локально: файлы никуда не отправляются, OCR-движок и языковые данные загружаются с этого же сайта.</p>
+    <p>Распознайте текст с <b>картинок</b>, <b>скриншотов</b> и <b>PDF</b> прямо в браузере: русский и английский языки, вставка изображения из буфера обмена (<b>Ctrl+V</b>), сохранение форматирования в <b>Markdown</b> (заголовки, абзацы, списки, таблицы, выделение жирным) с предпросмотром, редактирование результата, копирование и скачивание <b>.md</b> или <b>.txt</b>. Всё работает локально: файлы никуда не отправляются, OCR-движок и языковые данные загружаются с этого же сайта.</p>
   </div>
 
   <div class="wrap">
@@ -60,6 +60,12 @@
             <option value="eng">English</option>
           </select>
         </label>
+        <label class="field" for="format-select"><span>Формат вывода</span>
+          <select id="format-select">
+            <option value="md" selected>Markdown (с форматированием)</option>
+            <option value="plain">Обычный текст</option>
+          </select>
+        </label>
         <button class="btn primary" type="button" id="btn-recognize" disabled>Распознать</button>
         <button class="btn danger" type="button" id="btn-cancel" hidden>Отменить</button>
         <span class="spacer"></span>
@@ -78,12 +84,16 @@
           <label class="result-label" for="result-text">Распознанный текст <span class="result-stats" id="result-stats"></span></label>
           <span class="spacer"></span>
           <button class="btn small" type="button" id="btn-copy" disabled>Копировать</button>
-          <button class="btn small" type="button" id="btn-download" disabled>Скачать .txt</button>
+          <button class="btn small" type="button" id="btn-download" disabled>Скачать .md</button>
         </div>
         <textarea class="result-text" id="result-text" rows="12" spellcheck="false" placeholder="Здесь появится распознанный текст — его можно отредактировать перед копированием или скачиванием…" aria-label="Распознанный текст"></textarea>
+        <div class="result-preview-wrap" id="preview-wrap" hidden>
+          <div class="preview-caption">Предпросмотр Markdown</div>
+          <div class="result-preview md-preview" id="result-preview" aria-label="Предпросмотр распознанного текста"></div>
+        </div>
       </div>
 
-      <p class="hint">Распознавание выполняется локально через <b>Tesseract.js</b> (WebAssembly): движок и языковые данные лежат в <code>vendor/tesseract/</code>, после первого запуска браузер кэширует их. Надёжнее всего OCR работает на чётких ровных снимках и сканах: мелкий шрифт, наклон, тени и рукописный текст распознаются хуже. Несколько страниц PDF и несколько файлов объединяются в один результат с разделителями <code>--- имя файла ---</code>; текст можно править прямо в поле.</p>
+      <p class="hint">Распознавание выполняется локально через <b>Tesseract.js</b> (WebAssembly): движок и языковые данные лежат в <code>vendor/tesseract/</code>, после первого запуска браузер кэширует их. Режим <b>Markdown (с форматированием)</b> собирает разметку по структуре страницы: заголовки — по размеру и жирности шрифта, абзацы — по интервалам между строками, маркированные и нумерованные списки, таблицы — по колонкам, выделение жирным — по плотности штриха; при нескольких файлах или страницах страницы разделяются линией <code>---</code> и подписью-комментарием <code>&lt;!-- имя файла --&gt;</code>. В режиме <b>Обычный текст</b> остаётся только текст с разделителями <code>--- имя файла ---</code>. Надёжнее всего OCR работает на чётких ровных снимках и сканах: мелкий шрифт, наклон, тени и рукописный текст распознаются хуже, а эвристики форматирования могут ошибаться. При смене формата результат собирается заново из распознанных страниц; текст можно править прямо в поле.</p>
       <a id="dl-ocr" download="" href="#" hidden></a>
     </section>
   </div>
@@ -97,6 +107,7 @@
 </footer>
 
 <script src="vendor/tesseract/tesseract.min.js"></script>
+<script src="assets/ocr-markdown.js"></script>
 <script src="assets/ocr.js"></script>
 </body>
 </html>
